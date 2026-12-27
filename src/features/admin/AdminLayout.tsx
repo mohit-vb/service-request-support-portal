@@ -1,14 +1,14 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet } from "react-router";
 
 const sections = [
-  { to: '/admin', label: 'Overview', end: true },
-  { to: '/admin/users', label: 'Users' },
-  { to: '/admin/teams', label: 'Teams' },
-  { to: '/admin/categories', label: 'Categories' },
-  { to: '/admin/sla', label: 'SLA Rules' },
-  { to: '/admin/escalation', label: 'Escalation Rules' },
-  { to: '/admin/reports', label: 'Reports' },
-]
+  { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/users", label: "Users" },
+  { to: "/admin/teams", label: "Teams" },
+  { to: "/admin/categories", label: "Categories" },
+  { to: "/admin/sla", label: "SLA Rules" },
+  { to: "/admin/escalation", label: "Escalation Rules" },
+  { to: "/admin/reports", label: "Reports" },
+];
 
 export default function AdminLayout() {
   return (
@@ -30,8 +30,8 @@ export default function AdminLayout() {
             className={({ isActive }) =>
               `border-b-2 px-3 py-2 text-sm font-medium ${
                 isActive
-                  ? 'border-blue-600 text-blue-700'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                  ? "border-blue-600 text-blue-700"
+                  : "border-transparent text-gray-600 hover:text-gray-900"
               }`
             }
           >
@@ -42,5 +42,5 @@ export default function AdminLayout() {
 
       <Outlet />
     </div>
-  )
+  );
 }

@@ -1,63 +1,69 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, Link } from 'react-router'
-import { useAuth, dashboardPathFor } from '@/context/AuthContext'
-import { Button } from '@/components/ui/Button'
-import AuthLoading from '@/components/protected/AuthLoading'
+import { useState, type FormEvent } from "react";
+import { Navigate, Link } from "react-router";
+import { useAuth, dashboardPathFor } from "@/context/AuthContext";
+import { Button } from "@/components/ui/Button";
+import AuthLoading from "@/components/protected/AuthLoading";
 
 function mapAuthError(message: string | null): string | null {
-  if (!message) return null
-  const lower = message.toLowerCase()
-  if (lower.includes('duplicate email') || lower.includes('already registered')) {
-    return 'An account with this email already exists. Try signing in.'
+  if (!message) return null;
+  const lower = message.toLowerCase();
+  if (
+    lower.includes("duplicate email") ||
+    lower.includes("already registered")
+  ) {
+    return "An account with this email already exists. Try signing in.";
   }
-  if (lower.includes('password')) {
-    return 'The password does not meet the requirements or is too weak.'
+  if (lower.includes("password")) {
+    return "The password does not meet the requirements or is too weak.";
   }
-  if (lower.includes('invalid email')) {
-    return 'Please enter a valid email address.'
+  if (lower.includes("invalid email")) {
+    return "Please enter a valid email address.";
   }
-  return message
+  return message;
 }
 
 export default function Register() {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false)
-  const { signUp, user, profile, loading } = useAuth()
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
+  const { signUp, user, profile, loading } = useAuth();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    setSubmitting(true)
-    const result = await signUp(name.trim(), email.trim(), password)
-    setSubmitting(false)
+    event.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    const result = await signUp(name.trim(), email.trim(), password);
+    setSubmitting(false);
 
     if (result.error) {
-      setError(mapAuthError(result.error))
-      return
+      setError(mapAuthError(result.error));
+      return;
     }
     if (result.needsEmailConfirmation) {
-      setNeedsEmailConfirmation(true)
+      setNeedsEmailConfirmation(true);
     }
     // If a session was created, the auth context updates and the redirect below
     // sends the new customer to /customer.
   }
 
-  if (loading) return <AuthLoading />
+  if (loading) return <AuthLoading />;
   if (user && profile) {
-    return <Navigate to={dashboardPathFor(profile.role)} replace />
+    return <Navigate to={dashboardPathFor(profile.role)} replace />;
   }
   if (needsEmailConfirmation) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
         <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Check your email</h2>
+          <h2 className="mb-2 text-2xl font-bold text-gray-900">
+            Check your email
+          </h2>
           <p className="text-gray-600">
-            We sent a confirmation link to <span className="font-medium">{email}</span>.
-            Confirm your email, then sign in.
+            We sent a confirmation link to{" "}
+            <span className="font-medium">{email}</span>. Confirm your email,
+            then sign in.
           </p>
           <div className="mt-6">
             <Link to="/login">
@@ -68,19 +74,24 @@ export default function Register() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-        <h2 className="mb-2 text-center text-2xl font-bold text-gray-900">Register</h2>
+        <h2 className="mb-2 text-center text-2xl font-bold text-gray-900">
+          Register
+        </h2>
         <p className="mb-6 text-center text-sm text-gray-500">
           Your account is created as a customer. Role is assigned by the system.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700" htmlFor="name">
+            <label
+              className="block text-sm font-medium text-gray-700"
+              htmlFor="name"
+            >
               Full name
             </label>
             <input
@@ -94,7 +105,10 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700" htmlFor="email">
+            <label
+              className="block text-sm font-medium text-gray-700"
+              htmlFor="email"
+            >
               Email address
             </label>
             <input
@@ -108,7 +122,10 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700" htmlFor="password">
+            <label
+              className="block text-sm font-medium text-gray-700"
+              htmlFor="password"
+            >
               Password
             </label>
             <input
@@ -126,17 +143,24 @@ export default function Register() {
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={submitting}>
-            {submitting ? 'Creating account…' : 'Create account'}
+          <Button
+            type="submit"
+            className="w-full py-2 cursor-pointer"
+            disabled={submitting}
+          >
+            {submitting ? "Creating account…" : "Create account"}
           </Button>
           <p className="mt-6 text-center text-sm text-gray-600">
-            Already have an account?{' '}
-            <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-medium text-blue-600 hover:text-blue-500"
+            >
               Login
             </Link>
           </p>
         </form>
       </div>
     </div>
-  )
+  );
 }

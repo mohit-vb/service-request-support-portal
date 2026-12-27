@@ -86,7 +86,11 @@ export default function Login() {
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button
+            type="submit"
+            className="w-full py-2 cursor-pointer"
+            disabled={submitting}
+          >
             {submitting ? "Signing in…" : "Sign in"}
           </Button>
           <p className="mt-6 text-center text-sm text-gray-600">

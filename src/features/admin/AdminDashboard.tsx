@@ -1,35 +1,35 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { Card, StatCard, Loading, ErrorState } from './adminUi'
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { Card, StatCard, Loading, ErrorState } from "./adminUi";
 
 const STATUSES = [
-  'new',
-  'open',
-  'in_progress',
-  'waiting_for_customer',
-  'waiting_for_staff',
-  'resolved',
-  'closed',
-] as const
+  "new",
+  "open",
+  "in_progress",
+  "waiting_for_customer",
+  "waiting_for_staff",
+  "resolved",
+  "closed",
+] as const;
 
-const PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
+const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 
 interface OverdueResult {
-  count: number | null
-  error: string | null
+  count: number | null;
+  error: string | null;
 }
 
 interface Stats {
-  tickets: number | null
-  statusCounts: Record<string, number>
-  priorityCounts: Record<string, number>
-  customers: number | null
-  staff: number | null
-  teams: number | null
-  overdue: number | null
-  overdueError: string | null
-  loading: boolean
-  error: string | null
+  tickets: number | null;
+  statusCounts: Record<string, number>;
+  priorityCounts: Record<string, number>;
+  customers: number | null;
+  staff: number | null;
+  teams: number | null;
+  overdue: number | null;
+  overdueError: string | null;
+  loading: boolean;
+  error: string | null;
 }
 
 export default function AdminDashboard() {
@@ -44,27 +44,27 @@ export default function AdminDashboard() {
     overdueError: null,
     loading: true,
     error: null,
-  })
-  const [refreshKey, setRefreshKey] = useState(0)
+  });
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
 
     async function load() {
       try {
-        const nowIso = new Date().toISOString()
+        const nowIso = new Date().toISOString();
 
         const overduePromise: Promise<OverdueResult> = (async () => {
           const { count, error } = await supabase
-            .from('tickets')
-            .select('id', { count: 'exact', head: true })
-            .neq('status', 'resolved')
-            .neq('status', 'closed')
-            .lt('resolution_due_at', nowIso)
+            .from("tickets")
+            .select("id", { count: "exact", head: true })
+            .neq("status", "resolved")
+            .neq("status", "closed")
+            .lt("resolution_due_at", nowIso);
           return error
             ? { count: null, error: error.message }
-            : { count: count ?? 0, error: null }
-        })()
+            : { count: count ?? 0, error: null };
+        })();
 
         const [
           totalTickets,
@@ -76,59 +76,59 @@ export default function AdminDashboard() {
         ] = await Promise.all([
           (async () => {
             const { count, error } = await supabase
-              .from('tickets')
-              .select('id', { count: 'exact', head: true })
-            return error ? null : count ?? 0
+              .from("tickets")
+              .select("id", { count: "exact", head: true });
+            return error ? null : (count ?? 0);
           })(),
           (async () => {
             const entries = await Promise.all(
               STATUSES.map(async (status) => {
                 const { count, error } = await supabase
-                  .from('tickets')
-                  .select('id', { count: 'exact', head: true })
-                  .eq('status', status)
-                return [status, error ? 0 : count ?? 0] as const
+                  .from("tickets")
+                  .select("id", { count: "exact", head: true })
+                  .eq("status", status);
+                return [status, error ? 0 : (count ?? 0)] as const;
               }),
-            )
-            return Object.fromEntries(entries) as Record<string, number>
+            );
+            return Object.fromEntries(entries) as Record<string, number>;
           })(),
           (async () => {
             const entries = await Promise.all(
               PRIORITIES.map(async (priority) => {
                 const { count, error } = await supabase
-                  .from('tickets')
-                  .select('id', { count: 'exact', head: true })
-                  .eq('priority', priority)
-                return [priority, error ? 0 : count ?? 0] as const
+                  .from("tickets")
+                  .select("id", { count: "exact", head: true })
+                  .eq("priority", priority);
+                return [priority, error ? 0 : (count ?? 0)] as const;
               }),
-            )
-            return Object.fromEntries(entries) as Record<string, number>
+            );
+            return Object.fromEntries(entries) as Record<string, number>;
           })(),
           (async () => {
             const { count, error } = await supabase
-              .from('profiles')
-              .select('id', { count: 'exact', head: true })
-              .eq('role', 'customer')
-            return error ? null : count ?? 0
+              .from("profiles")
+              .select("id", { count: "exact", head: true })
+              .eq("role", "customer");
+            return error ? null : (count ?? 0);
           })(),
           (async () => {
             const { count, error } = await supabase
-              .from('profiles')
-              .select('id', { count: 'exact', head: true })
-              .eq('role', 'staff')
-            return error ? null : count ?? 0
+              .from("profiles")
+              .select("id", { count: "exact", head: true })
+              .eq("role", "staff");
+            return error ? null : (count ?? 0);
           })(),
           (async () => {
             const { count, error } = await supabase
-              .from('teams')
-              .select('id', { count: 'exact', head: true })
-            return error ? null : count ?? 0
+              .from("teams")
+              .select("id", { count: "exact", head: true });
+            return error ? null : (count ?? 0);
           })(),
-        ])
+        ]);
 
-        const overdue = await overduePromise
+        const overdue = await overduePromise;
 
-        if (cancelled) return
+        if (cancelled) return;
         setStats({
           tickets: totalTickets,
           statusCounts,
@@ -140,39 +140,43 @@ export default function AdminDashboard() {
           overdueError: overdue.error,
           loading: false,
           error: null,
-        })
+        });
       } catch (err) {
-        if (cancelled) return
+        if (cancelled) return;
         setStats((prev) => ({
           ...prev,
           loading: false,
-          error: err instanceof Error ? err.message : 'Failed to load statistics.',
-        }))
+          error:
+            err instanceof Error ? err.message : "Failed to load statistics.",
+        }));
       }
     }
 
-    void load()
+    void load();
 
     return () => {
-      cancelled = true
-    }
-  }, [refreshKey])
+      cancelled = true;
+    };
+  }, [refreshKey]);
 
-  if (stats.loading) return <Loading label="Loading statistics…" />
+  if (stats.loading) return <Loading label="Loading statistics…" />;
   if (stats.error && stats.tickets === null) {
-    return <ErrorState message={stats.error} />
+    return <ErrorState message={stats.error} />;
   }
 
   const statusEntries = STATUSES.map((status) => ({
     status,
     count: stats.statusCounts[status] ?? 0,
-  }))
+  }));
   const priorityEntries = PRIORITIES.map((priority) => ({
     priority,
     count: stats.priorityCounts[priority] ?? 0,
-  }))
-  const maxStatus = Math.max(1, ...statusEntries.map((entry) => entry.count))
-  const maxPriority = Math.max(1, ...priorityEntries.map((entry) => entry.count))
+  }));
+  const maxStatus = Math.max(1, ...statusEntries.map((entry) => entry.count));
+  const maxPriority = Math.max(
+    1,
+    ...priorityEntries.map((entry) => entry.count),
+  );
 
   return (
     <div className="space-y-6">
@@ -192,11 +196,11 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        <StatCard label="Total tickets" value={stats.tickets ?? '—'} />
-        <StatCard label="Total customers" value={stats.customers ?? '—'} />
-        <StatCard label="Total staff" value={stats.staff ?? '—'} />
-        <StatCard label="Total teams" value={stats.teams ?? '—'} />
-        <StatCard label="Overdue tickets" value={stats.overdue ?? '—'} />
+        <StatCard label="Total tickets" value={stats.tickets ?? "—"} />
+        <StatCard label="Total customers" value={stats.customers ?? "—"} />
+        <StatCard label="Total staff" value={stats.staff ?? "—"} />
+        <StatCard label="Total teams" value={stats.teams ?? "—"} />
+        <StatCard label="Overdue tickets" value={stats.overdue ?? "—"} />
         {STATUSES.map((status) => (
           <StatCard
             key={status}
@@ -262,5 +266,5 @@ export default function AdminDashboard() {
         </button>
       </div>
     </div>
-  )
+  );
 }
